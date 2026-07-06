@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GappaGup — Homemade Pani Puri, Delivered</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Karla:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --marigold:#E3982F;
+    --marigold-deep:#B8721E;
+    --wine:#6E2A3B;
+    --wine-deep:#4C1C29;
+    --mint:#4C7A5E;
+    --base:#F3F1E6;
+    --paper:#FCFAF2;
+    --ink:#2B221A;
+    --ink-soft:#6b6055;
+    --line:#d9d2c0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--base);color:var(--ink);font-family:'Karla',sans-serif;line-height:1.5;}
+  h1,h2,h3{font-family:'Fraunces',serif;margin:0;font-weight:600;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;}
+  img{max-width:100%;display:block;}
+
+  /* HERO */
+  .hero{padding:76px 24px 64px;text-align:center;position:relative;overflow:hidden;}
+  .hero::before{content:"";position:absolute;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;background:var(--marigold);opacity:.18;}
+  .hero::after{content:"";position:absolute;bottom:-80px;left:-60px;width:260px;height:260px;border-radius:50%;background:var(--wine);opacity:.12;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--wine);margin-bottom:14px;}
+  .hero h1{font-size:clamp(40px,7vw,72px);color:var(--wine-deep);line-height:1.02;}
+  .hero h1 em{font-style:italic;color:var(--marigold-deep);}
+  .hero p{max-width:480px;margin:18px auto 0;color:var(--ink-soft);font-size:17px;}
+  .hero-cta{margin-top:28px;}
+
+  .btn{display:inline-block;background:var(--wine);color:var(--paper);border:none;padding:14px 30px;border-radius:100px;font-family:'Karla',sans-serif;font-weight:700;font-size:15px;cursor:pointer;transition:transform .15s ease, background .2s ease;}
+  .btn:hover{background:var(--wine-deep);transform:translateY(-1px);}
+  .btn:focus-visible{outline:3px solid var(--marigold);outline-offset:2px;}
+  .btn-secondary{background:transparent;color:var(--wine);border:1.5px solid var(--wine);}
+  .btn-secondary:hover{background:var(--wine);color:var(--paper);}
+  .btn-block{width:100%;text-align:center;}
+  .btn[disabled]{opacity:.5;cursor:not-allowed;transform:none;}
+
+  /* LAYOUT */
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px;}
+  .layout{display:grid;grid-template-columns:1fr 380px;gap:40px;align-items:start;padding:20px 24px 80px;max-width:1080px;margin:0 auto;}
+  @media (max-width:860px){.layout{grid-template-columns:1fr;}}
+
+  .section-title{font-size:28px;color:var(--wine-deep);margin-bottom:6px;}
+  .section-sub{color:var(--ink-soft);font-size:15px;margin-bottom:28px;}
+
+  /* MENU */
+  .menu-item{display:flex;gap:16px;align-items:flex-start;padding:20px 0;border-bottom:1px solid var(--line);}
+  .menu-item:last-child{border-bottom:none;}
+  .menu-photo{position:relative;width:64px;height:64px;border-radius:14px;flex-shrink:0;overflow:hidden;background:var(--marigold);}
+  .menu-photo.wine{background:var(--wine);}
+  .menu-photo.mint{background:var(--mint);}
+  .menu-photo img{width:100%;height:100%;object-fit:cover;position:relative;z-index:2;}
+  .menu-photo-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--paper);font-family:'Fraunces',serif;font-weight:700;font-size:22px;z-index:1;}
+  .menu-info{flex:1;}
+  .menu-info h3{font-size:18px;color:var(--ink);}
+  .menu-info p{margin:4px 0 0;color:var(--ink-soft);font-size:14px;}
+  .menu-price{font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--wine-deep);margin-top:8px;}
+  .qty-row{display:flex;align-items:center;gap:10px;margin-top:10px;}
+  .qty-btn{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-size:16px;line-height:1;font-family:'IBM Plex Mono',monospace;}
+  .qty-btn:hover{border-color:var(--wine);}
+  .qty-count{min-width:20px;text-align:center;font-family:'IBM Plex Mono',monospace;}
+
+  .addons{margin-top:36px;padding-top:24px;border-top:2px dashed var(--line);}
+  .addon-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:15px;}
+  .addon-row label{display:flex;align-items:center;gap:10px;cursor:pointer;}
+  .addon-price{font-family:'IBM Plex Mono',monospace;color:var(--ink-soft);}
+
+  /* RECEIPT / CART */
+  .receipt{position:sticky;top:20px;background:var(--paper);border-radius:4px;padding:28px 26px 26px;box-shadow:0 1px 0 var(--line), 0 12px 30px rgba(43,34,26,.08);position:relative;}
+  .receipt::before{content:"";position:absolute;top:-8px;left:0;right:0;height:16px;background:
+      linear-gradient(135deg, var(--base) 50%, transparent 50%) 0 0/16px 16px repeat-x,
+      linear-gradient(-135deg, var(--base) 50%, transparent 50%) 0 0/16px 16px repeat-x;
+    background-position:0 0, 8px 0;}
+  .receipt-head{text-align:center;border-bottom:2px dashed var(--line);padding-bottom:14px;margin-bottom:14px;}
+  .receipt-head .brand{font-family:'Fraunces',serif;font-weight:700;font-size:22px;color:var(--wine-deep);}
+  .receipt-head .sub{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);letter-spacing:.06em;margin-top:4px;}
+  .receipt-line{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:13px;padding:5px 0;color:var(--ink);}
+  .receipt-line.muted{color:var(--ink-soft);}
+  .receipt-empty{text-align:center;color:var(--ink-soft);font-size:14px;padding:20px 0;font-family:'IBM Plex Mono',monospace;}
+  .receipt-total{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:15px;border-top:2px dashed var(--line);margin-top:10px;padding-top:12px;}
+
+  .field{margin-top:14px;}
+  .field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px;color:var(--wine-deep);}
+  .field input, .field textarea, .field select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-family:'Karla',sans-serif;font-size:14px;background:var(--base);color:var(--ink);}
+  .field input:focus, .field textarea:focus, .field select:focus{outline:2px solid var(--marigold);outline-offset:1px;border-color:var(--marigold);}
+  .field textarea{resize:vertical;min-height:56px;}
+
+  .pay-options{display:grid;gap:8px;margin-top:6px;}
+  .pay-option{border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:14px;background:var(--base);}
+  .pay-option input{margin:0;}
+  .pay-option.selected{border-color:var(--wine);background:#f6ece7;}
+
+  .pay-details{margin-top:10px;padding:12px 14px;background:var(--base);border-radius:8px;border:1px dashed var(--line);font-size:13px;color:var(--ink-soft);}
+  .pay-details strong{color:var(--ink);}
+  .hidden{display:none !important;}
+
+  .form-msg{margin-top:14px;font-size:13px;text-align:center;}
+  .form-msg.success{color:var(--mint);}
+  .form-msg.error{color:var(--wine);}
+
+  footer{background:var(--wine-deep);color:#EDE1D3;padding:0;}
+  footer .mono{display:block;margin-top:6px;}
+
+  /* NAVBAR */
+  .navbar{position:sticky;top:0;z-index:20;background:rgba(243,241,230,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);}
+  .navbar-inner{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;}
+  .nav-brand{display:flex;align-items:center;gap:10px;font-family:'Fraunces',serif;font-weight:700;font-size:20px;color:var(--wine-deep);}
+  .nav-logo{height:60px;width:auto;display:block;}
+  .footer-logo-wrap{display:inline-block;background:var(--paper);padding:10px 18px;border-radius:14px;margin-bottom:16px;}
+  .footer-logo{height:72px;width:auto;display:block;}
+  .nav-brand em{font-style:italic;color:var(--marigold-deep);}
+  .nav-links{display:flex;gap:26px;align-items:center;}
+  .nav-links a{font-size:14px;font-weight:500;color:var(--ink-soft);text-decoration:none;}
+  .nav-links a:hover{color:var(--wine);}
+  .nav-links .btn{padding:10px 22px;font-size:14px;}
+  @media (max-width:640px){.nav-links a:not(.btn){display:none;}}
+
+  /* FEATURES */
+  .features{padding:50px 24px 10px;}
+  .features-grid{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+  @media (max-width:860px){.features-grid{grid-template-columns:repeat(2,1fr);}}
+  .feature-card{background:var(--paper);border-radius:14px;padding:22px 18px;border:1px solid var(--line);}
+  .feature-icon{width:42px;height:42px;border-radius:10px;background:var(--marigold);color:var(--paper);display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:700;font-size:18px;margin-bottom:12px;}
+  .feature-card h4{font-family:'Karla',sans-serif;font-weight:700;font-size:15px;margin-bottom:4px;color:var(--ink);}
+  .feature-card p{margin:0;font-size:13px;color:var(--ink-soft);}
+
+  /* TESTIMONIALS */
+  .testimonials{padding:60px 24px;background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .testi-grid{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  @media (max-width:860px){.testi-grid{grid-template-columns:1fr;}}
+  .testi-card{background:var(--base);border-radius:14px;padding:22px;}
+  .testi-stars{color:var(--marigold-deep);font-size:14px;letter-spacing:2px;margin-bottom:10px;}
+  .testi-card p{font-size:14px;color:var(--ink);margin:0 0 14px;font-style:italic;}
+  .testi-name{font-size:13px;font-weight:700;color:var(--wine-deep);}
+  .testi-area{font-size:12px;color:var(--ink-soft);}
+
+  /* DELIVERY INFO */
+  .info-strip{padding:56px 24px;}
+  .info-grid{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:30px;}
+  @media (max-width:860px){.info-grid{grid-template-columns:1fr;}}
+  .info-card{background:var(--wine);color:var(--paper);border-radius:16px;padding:28px;}
+  .info-card h3{font-size:20px;margin-bottom:10px;}
+  .info-card p{font-size:14px;opacity:.9;margin:0 0 6px;}
+  .info-card.alt{background:var(--mint);}
+
+  /* GALLERY */
+  .gallery{padding:60px 24px;background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .gallery-grid{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  @media (max-width:640px){.gallery-grid{grid-template-columns:repeat(2,1fr);}}
+  .gallery-tile{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--base);border:1px solid var(--line);}
+  .gallery-tile img{width:100%;height:100%;object-fit:cover;position:relative;z-index:2;}
+  .gallery-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:12px;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;}
+  .gallery-cta{text-align:center;margin-top:26px;}
+
+  /* FAQ */
+  .faq{padding:20px 24px 60px;}
+  .faq-list{max-width:760px;margin:0 auto;}
+  .faq-item{border-bottom:1px solid var(--line);}
+  .faq-q{width:100%;text-align:left;background:none;border:none;padding:18px 4px;font-family:'Karla',sans-serif;font-weight:700;font-size:15px;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;align-items:center;}
+  .faq-q:hover{color:var(--wine);}
+  .faq-icon{font-family:'IBM Plex Mono',monospace;font-size:18px;color:var(--marigold-deep);}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height .25s ease;font-size:14px;color:var(--ink-soft);}
+  .faq-a p{margin:0 4px 16px;}
+  .faq-item.open .faq-a{max-height:200px;}
+
+  /* FOOTER */
+  .footer-inner{max-width:1080px;margin:0 auto;padding:50px 24px 24px;display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px;}
+  @media (max-width:640px){.footer-inner{grid-template-columns:1fr;}}
+  .footer-inner h4{font-family:'Karla',sans-serif;font-size:14px;font-weight:700;margin:0 0 12px;color:var(--marigold);}
+  .footer-inner p, .footer-inner a{font-size:13px;color:#D9C9B5;line-height:1.8;text-decoration:none;display:block;}
+  .footer-brand{font-family:'Fraunces',serif;font-weight:700;font-size:22px;color:var(--paper);margin-bottom:10px;}
+  .footer-bottom{border-top:1px solid rgba(255,255,255,.12);padding:18px 24px;text-align:center;font-size:12px;color:#C9B7A2;}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <div class="nav-brand"><img src="logo.svg" alt="GappaGup" class="nav-logo"></div>
+    <div class="nav-links">
+      <a href="#menu">Menu</a>
+      <a href="#why">Why us</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#faq">FAQ</a>
+      <a href="#menu"><button class="btn">Order now</button></a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow">Homemade &middot; Karachi &middot; Same-day delivery</div>
+  <h1>Gappa<em>Gup</em></h1>
+  <p>Crisp golgappe, tangy imli pani and cool pudina chutney — made fresh in our kitchen, packed to order, delivered to your door.</p>
+  <div class="hero-cta">
+    <a href="#menu"><button class="btn">See the menu</button></a>
+    <a href="#why"><button class="btn btn-secondary" style="margin-left:10px;">Why GappaGup</button></a>
+  </div>
+</section>
+
+<section class="features" id="why">
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">F</div>
+      <h4>Made fresh daily</h4>
+      <p>Shells fried and pani mixed only after your order comes in.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">H</div>
+      <h4>Home kitchen hygiene</h4>
+      <p>Small batches, clean prep, sealed for the ride to your door.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">D</div>
+      <h4>Fast delivery</h4>
+      <p>Most orders reach you within the hour, same day.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">P</div>
+      <h4>Pay your way</h4>
+      <p>Cash on delivery, JazzCash, EasyPaisa or bank transfer.</p>
+    </div>
+  </div>
+</section>
+
+<div class="layout">
+  <div>
+    <div id="menu">
+      <h2 class="section-title">Today's menu</h2>
+      <p class="section-sub">Every set is made after you order — nothing sits around waiting.</p>
+
+      <div class="menu-item">
+        <div class="menu-photo"><img src="images/single-box.jpg" alt="Single box" onerror="this.style.display='none'"><span class="menu-photo-fallback">S</span></div>
+        <div class="menu-info">
+          <h3>Single box</h3>
+          <p>Serving for personal cravings.</p>
+          <div class="menu-price">Rs 499</div>
+          <div class="qty-row" data-item="Single box" data-price="499">
+            <button class="qty-btn" data-action="dec">–</button>
+            <span class="qty-count">0</span>
+            <button class="qty-btn" data-action="inc">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div class="menu-photo wine"><img src="images/2-dozen.jpg" alt="2 dozen" onerror="this.style.display='none'"><span class="menu-photo-fallback">2D</span></div>
+        <div class="menu-info">
+          <h3>2 dozen</h3>
+          <p>Sharing with bff.</p>
+          <div class="menu-price">Rs 750</div>
+          <div class="qty-row" data-item="2 dozen" data-price="750">
+            <button class="qty-btn" data-action="dec">–</button>
+            <span class="qty-count">0</span>
+            <button class="qty-btn" data-action="inc">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div class="menu-photo wine"><img src="images/3-dozen.jpg" alt="3 dozen" onerror="this.style.display='none'"><span class="menu-photo-fallback">3D</span></div>
+        <div class="menu-info">
+          <h3>3 dozen</h3>
+          <p>Party time.</p>
+          <div class="menu-price">Rs 1399</div>
+          <div class="qty-row" data-item="3 dozen" data-price="1399">
+            <button class="qty-btn" data-action="dec">–</button>
+            <span class="qty-count">0</span>
+            <button class="qty-btn" data-action="inc">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div class="menu-photo mint"><img src="images/gen-z-chart.jpg" alt="Gen Z chart" onerror="this.style.display='none'"><span class="menu-photo-fallback">GZ</span></div>
+        <div class="menu-info">
+          <h3>Gen Z chart</h3>
+          <p>Perfect snack.</p>
+          <div class="menu-price">Rs 500</div>
+          <div class="qty-row" data-item="Gen Z chart" data-price="500">
+            <button class="qty-btn" data-action="dec">–</button>
+            <span class="qty-count">0</span>
+            <button class="qty-btn" data-action="inc">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="addons">
+        <h3 style="font-size:16px;color:var(--wine-deep);margin-bottom:6px;">Add-ons</h3>
+        <div class="addon-row">
+          <label><input type="checkbox" data-addon="Extra pani bottle" data-price="80"> Extra pani bottle</label>
+          <span class="addon-price">+ Rs 80</span>
+        </div>
+        <div class="addon-row">
+          <label><input type="checkbox" data-addon="Extra aloo-chana filling" data-price="60"> Extra aloo-chana filling</label>
+          <span class="addon-price">+ Rs 60</span>
+        </div>
+        <div class="addon-row">
+          <label><input type="checkbox" data-addon="Extra sev topping" data-price="40"> Extra sev topping</label>
+          <span class="addon-price">+ Rs 40</span>
+        </div>
+
+        <h3 style="font-size:16px;color:var(--wine-deep);margin:22px 0 6px;padding-top:16px;border-top:1px dashed var(--line);">Beverages</h3>
+        <!-- <div class="addon-row">
+          <label><input type="checkbox" data-addon="Water bottle (500ml)" data-price="60"> Water bottle (500ml)</label>
+          <span class="addon-price">+ Rs 60</span>
+        </div> -->
+        <div class="addon-row">
+          <label><input type="checkbox" data-addon="Pepsi (300ml)" data-price="100"> Pepsi (300ml)</label>
+          <span class="addon-price">+ Rs 100</span>
+        </div>
+        <!-- <div class="addon-row">
+          <label><input type="checkbox" data-addon="Pepsi (500ml)" data-price="100"> Pepsi (500ml)</label>
+          <span class="addon-price">+ Rs 100</span>
+        </div> -->
+        <div class="addon-row">
+          <label><input type="checkbox" data-addon="Mountain Dew (300ml)" data-price="100"> Mountain Dew (300ml)</label>
+          <span class="addon-price">+ Rs 100</span>
+        </div>
+        <!-- <div class="addon-row">
+          <label><input type="checkbox" data-addon="Mountain Dew (500ml)" data-price="100"> Mountain Dew (500ml)</label>
+          <span class="addon-price">+ Rs 100</span>
+        </div> -->
+        <div class="addon-row">
+          <label><input type="checkbox" data-addon="7Up (300ml)" data-price="100"> 7Up (300ml)</label>
+          <span class="addon-price">+ Rs 100</span>
+        </div>
+        <!-- <div class="addon-row">
+          <label><input type="checkbox" data-addon="7Up (500ml)" data-price="100"> 7Up (500ml)</label>
+          <span class="addon-price">+ Rs 100</span>
+        </div> -->
+      </div>
+    </div>
+  </div>
+
+  <!-- RECEIPT / ORDER SLIP -->
+  <div class="receipt">
+    <div class="receipt-head">
+      <div class="brand">GappaGup</div>
+      <div class="sub">ORDER SLIP · NO. <span id="order-no">--</span></div>
+    </div>
+
+    <div id="receipt-body">
+      <div class="receipt-empty">Your order slip is empty.<br>Add something from the menu.</div>
+    </div>
+
+    <div class="receipt-total hidden" id="receipt-total-row">
+      <span>Total</span>
+      <span id="receipt-total">Rs 0</span>
+    </div>
+
+    <form id="checkout-form">
+      <div class="field">
+        <label for="cust-name">Your name</label>
+        <input type="text" id="cust-name" required placeholder="e.g. Ayesha Khan">
+      </div>
+      <div class="field">
+        <label for="cust-phone">Phone number</label>
+        <input type="tel" id="cust-phone" required placeholder="03xx-xxxxxxx">
+      </div>
+      <div class="field">
+        <label for="cust-street">Street address</label>
+        <input type="text" id="cust-street" required placeholder="e.g. Street 12, Block C">
+      </div>
+      <div class="field">
+        <label for="cust-building">Building / house name or number</label>
+        <input type="text" id="cust-building" required placeholder="e.g. House 45 / Apartment 3B">
+      </div>
+      <div class="field">
+        <label for="cust-area">Area details</label>
+        <input type="text" id="cust-area" required placeholder="e.g. Gulshan-e-Iqbal, near XYZ landmark">
+      </div>
+      <div class="field">
+        <label for="cust-notes">Notes (optional)</label>
+        <textarea id="cust-notes" placeholder="Anything specific — extra spicy, call before arriving, etc."></textarea>
+      </div>
+      <div class="field">
+        <label for="cust-time">Preferred delivery time</label>
+        <input type="text" id="cust-time" required placeholder="e.g. Today, 6:30 PM">
+      </div>
+
+      <div class="field">
+        <label>Payment method</label>
+        <div class="pay-options" id="pay-options">
+          <label class="pay-option selected"><input type="radio" name="pay" value="JazzCash" checked> JazzCash transfer</label>
+          <label class="pay-option"><input type="radio" name="pay" value="EasyPaisa"> EasyPaisa transfer</label>
+          <label class="pay-option"><input type="radio" name="pay" value="Bank"> Bank transfer</label>
+        </div>
+      </div>
+
+      <div id="pay-details-block" class="pay-details">
+        <div id="pay-details-text">Send payment to JazzCash: <strong>0327-3349835</strong> (Account title: Muhammad Umer Ahmed).</div>
+        <div class="field">
+          <label for="txn-id">Transaction ID / reference</label>
+          <input type="text" id="txn-id" placeholder="e.g. TXN123456">
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:20px;">
+        <button type="submit" class="btn btn-block" id="submit-btn">Place order</button>
+      </div>
+      <div class="form-msg" id="form-msg"></div>
+    </form>
+  </div>
+</div>
+
+<section class="testimonials" id="reviews">
+  <h2 class="section-title" style="text-align:center;">What customers say</h2>
+  <p class="section-sub" style="text-align:center;">Real orders, real cravings.</p>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p>"Ordered the 2 dozen for a small get-together, gone in ten minutes. Pani was perfectly tangy."</p>
+      <div class="testi-name">Sana R.</div>
+      <div class="testi-area">DHA, Karachi</div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p>"Finally a homemade option that actually tastes like the thela near my old house. Gen Z chart is addictive."</p>
+      <div class="testi-name">Bilal M.</div>
+      <div class="testi-area">Gulshan, Karachi</div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p>"Easy to order, paid through EasyPaisa, delivery was quick and the shells were still crisp."</p>
+      <div class="testi-name">Hira A.</div>
+      <div class="testi-area">Clifton, Karachi</div>
+    </div>
+  </div>
+</section>
+
+<section class="info-strip">
+  <div class="info-grid">
+    <div class="info-card">
+      <h3>Delivery area &amp; hours</h3>
+      <p>Currently delivering across Karachi.</p>
+      <p>Open daily, 12:00 PM – 10:00 PM.</p>
+      <p>Most orders arrive within 45–60 minutes.</p>
+    </div>
+    <div class="info-card alt">
+      <h3>How ordering works</h3>
+      <p>1. Pick your set and add-ons from the menu.</p>
+      <p>2. Fill in your details on the order slip.</p>
+      <p>3. Pay by JazzCash, EasyPaisa or bank transfer.</p>
+    </div>
+  </div>
+</section>
+
+<section class="gallery" id="gallery">
+  <h2 class="section-title" style="text-align:center;">From our kitchen</h2>
+  <p class="section-sub" style="text-align:center;">A peek at what's been going out the door lately.</p>
+  <div class="gallery-grid">
+    <div class="gallery-tile"><img src="images/gallery-1.jpg" alt="GappaGup order" onerror="this.style.display='none'"><span class="gallery-fallback">Photo coming soon</span></div>
+    <div class="gallery-tile"><img src="images/gallery-2.jpg" alt="GappaGup order" onerror="this.style.display='none'"><span class="gallery-fallback">Photo coming soon</span></div>
+    <div class="gallery-tile"><img src="images/gallery-3.jpg" alt="GappaGup order" onerror="this.style.display='none'"><span class="gallery-fallback">Photo coming soon</span></div>
+    <div class="gallery-tile"><img src="images/gallery-4.jpg" alt="GappaGup order" onerror="this.style.display='none'"><span class="gallery-fallback">Photo coming soon</span></div>
+    <div class="gallery-tile"><img src="images/gallery-5.jpg" alt="GappaGup order" onerror="this.style.display='none'"><span class="gallery-fallback">Photo coming soon</span></div>
+    <div class="gallery-tile"><img src="images/gallery-6.jpg" alt="GappaGup order" onerror="this.style.display='none'"><span class="gallery-fallback">Photo coming soon</span></div>
+  </div>
+  <div class="gallery-cta">
+    <a href="https://www.instagram.com/gappa.gup" target="_blank" rel="noopener"><button class="btn btn-secondary">Follow us on Instagram</button></a>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <h2 class="section-title" style="text-align:center;">Frequently asked</h2>
+  <p class="section-sub" style="text-align:center;">Still curious? Here's what people usually ask.</p>
+  <div class="faq-list">
+    <div class="faq-item">
+      <button class="faq-q">Do you deliver outside Karachi? <span class="faq-icon">+</span></button>
+      <div class="faq-a"><p>Not yet — we're focused on delivering fresh within Karachi for now.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q">Do you accept cash on delivery? <span class="faq-icon">+</span></button>
+      <div class="faq-a"><p>Not currently — we accept JazzCash, EasyPaisa, or bank transfer, confirmed before we start preparing.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q">How do I pay by JazzCash or EasyPaisa? <span class="faq-icon">+</span></button>
+      <div class="faq-a"><p>Select it at checkout, transfer to the account shown, and enter your transaction ID — we confirm before dispatch.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q">Can I customize spice level? <span class="faq-icon">+</span></button>
+      <div class="faq-a"><p>Mention it in the delivery time field or address notes and we'll adjust where possible.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo-wrap"><img src="logo.svg" alt="GappaGup" class="footer-logo"></div>
+      <p>Homemade pani puri, made fresh and delivered across Karachi. Started in our own kitchen, made with the same recipe every time.</p>
+    </div>
+    <div>
+      <h4>Quick links</h4>
+      <a href="#menu">Menu</a>
+      <a href="#why">Why us</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://www.instagram.com/gappa.gup" target="_blank" rel="noopener">Instagram</a>
+    </div>
+    <div>
+      <h4>Get in touch</h4>
+      <p>WhatsApp orders &amp; queries</p>
+      <p>Karachi, Pakistan</p>
+      <p>Daily, 12 PM – 10 PM</p>
+    </div>
+  </div>
+  <div class="footer-bottom mono">GappaGup © 2026 · Made fresh, delivered same day</div>
+</footer>
+
+<script>
+  // ---- CONFIG ----
+  // Replace with your deployed Google Apps Script Web App URL (see setup guide)
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxmfxdr7HLiTfrqftnq-xixpg9gDakzHc0uRb_mdZ4M6idjvo37UsCFKYfi_dMAbO3xXA/exec";
+
+  const PAY_DETAILS = {
+    JazzCash: "Send payment to JazzCash: <strong>0327-3349835</strong> (Account title: Muhammad Umer Ahmed).",
+    EasyPaisa: "Send payment to EasyPaisa: <strong>0327-3349835</strong> (Account title: Muhammad Umer Ahmed).",
+    Bank: "Bank transfer to: <strong>Bank Name, Account 01234567890</strong>, Title: Muhammad Umer Ahmed."
+  };
+
+  let cart = {}; // { itemName: {price, qty} }
+  let addons = {}; // { addonName: price }
+
+  function renderReceipt(){
+    const body = document.getElementById('receipt-body');
+    const totalRow = document.getElementById('receipt-total-row');
+    const totalEl = document.getElementById('receipt-total');
+    const entries = Object.entries(cart).filter(([_,v]) => v.qty > 0);
+    const addonEntries = Object.entries(addons);
+
+    if(entries.length === 0 && addonEntries.length === 0){
+      body.innerHTML = '<div class="receipt-empty">Your order slip is empty.<br>Add something from the menu.</div>';
+      totalRow.classList.add('hidden');
+      document.getElementById('submit-btn').disabled = true;
+      return;
+    }
+
+    let html = '';
+    let total = 0;
+    entries.forEach(([name, v]) => {
+      const line = v.price * v.qty;
+      total += line;
+      html += `<div class="receipt-line"><span>${v.qty} × ${name}</span><span>Rs ${line}</span></div>`;
+    });
+    addonEntries.forEach(([name, price]) => {
+      total += price;
+      html += `<div class="receipt-line muted"><span>+ ${name}</span><span>Rs ${price}</span></div>`;
+    });
+    body.innerHTML = html;
+    totalRow.classList.remove('hidden');
+    totalEl.textContent = 'Rs ' + total;
+    document.getElementById('submit-btn').disabled = false;
+  }
+
+  document.querySelectorAll('.qty-row').forEach(row => {
+    const name = row.dataset.item;
+    const price = parseInt(row.dataset.price, 10);
+    const countEl = row.querySelector('.qty-count');
+    row.querySelectorAll('.qty-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if(!cart[name]) cart[name] = {price, qty:0};
+        if(btn.dataset.action === 'inc') cart[name].qty++;
+        else cart[name].qty = Math.max(0, cart[name].qty - 1);
+        countEl.textContent = cart[name].qty;
+        renderReceipt();
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-addon]').forEach(chk => {
+    chk.addEventListener('change', () => {
+      const name = chk.dataset.addon;
+      const price = parseInt(chk.dataset.price, 10);
+      if(chk.checked) addons[name] = price;
+      else delete addons[name];
+      renderReceipt();
+    });
+  });
+
+  document.querySelectorAll('input[name="pay"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      document.querySelectorAll('.pay-option').forEach(el => el.classList.remove('selected'));
+      radio.closest('.pay-option').classList.add('selected');
+      const block = document.getElementById('pay-details-block');
+      const textEl = document.getElementById('pay-details-text');
+      block.classList.remove('hidden');
+      textEl.innerHTML = PAY_DETAILS[radio.value];
+    });
+  });
+
+  document.querySelectorAll('.faq-q').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq-item');
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('open'));
+      if(!wasOpen) item.classList.add('open');
+    });
+  });
+
+  document.getElementById('order-no').textContent = Math.floor(1000 + Math.random()*9000);
+
+  document.getElementById('checkout-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msgEl = document.getElementById('form-msg');
+    const btn = document.getElementById('submit-btn');
+    const entries = Object.entries(cart).filter(([_,v]) => v.qty > 0);
+    if(entries.length === 0 && Object.keys(addons).length === 0){
+      msgEl.textContent = "Please add at least one item.";
+      msgEl.className = "form-msg error";
+      return;
+    }
+
+    const payMethod = document.querySelector('input[name="pay"]:checked').value;
+    let total = 0;
+    const itemsSummary = entries.map(([name,v]) => { total += v.price*v.qty; return `${v.qty}x ${name}`; }).join(", ");
+    const addonsSummary = Object.entries(addons).map(([name,price]) => { total += price; return name; }).join(", ");
+
+    const payload = {
+      orderNo: document.getElementById('order-no').textContent,
+      name: document.getElementById('cust-name').value,
+      phone: document.getElementById('cust-phone').value,
+      street: document.getElementById('cust-street').value,
+      building: document.getElementById('cust-building').value,
+      area: document.getElementById('cust-area').value,
+      notes: document.getElementById('cust-notes').value || '',
+      deliveryTime: document.getElementById('cust-time').value,
+      items: itemsSummary,
+      addons: addonsSummary,
+      total: total,
+      paymentMethod: payMethod,
+      transactionId: document.getElementById('txn-id').value || '',
+      timestamp: new Date().toISOString()
+    };
+
+    if(SCRIPT_URL.includes('PASTE_YOUR')){
+      msgEl.textContent = "Setup needed: add your Apps Script URL in the code before going live.";
+      msgEl.className = "form-msg error";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Placing order...";
+    try{
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {'Content-Type': 'text/plain'},
+        body: JSON.stringify(payload)
+      });
+      msgEl.textContent = "Order placed! We'll confirm shortly.";
+      msgEl.className = "form-msg success";
+      e.target.reset();
+      cart = {}; addons = {};
+      document.querySelectorAll('.qty-count').forEach(el => el.textContent = '0');
+      document.querySelectorAll('[data-addon]').forEach(el => el.checked = false);
+      document.getElementById('pay-details-text').innerHTML = PAY_DETAILS['JazzCash'];
+      document.querySelectorAll('.pay-option').forEach((el,i) => el.classList.toggle('selected', i===0));
+      document.querySelector('input[name="pay"][value="JazzCash"]').checked = true;
+      document.getElementById('order-no').textContent = Math.floor(1000 + Math.random()*9000);
+      renderReceipt();
+    } catch(err){
+      msgEl.textContent = "Something went wrong. Please try again.";
+      msgEl.className = "form-msg error";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Place order";
+    }
+  });
+</script>
+</body>
+</html>
